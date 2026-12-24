@@ -29,6 +29,7 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 ├── frontend/
 │   ├── src/
 │   │   ├── api/client.js      # All backend calls; reads VITE_API_BASE_URL
+│   │   ├── lib/log.js         # log.debug/info/warn/error(event, details); level from VITE_LOG_LEVEL
 │   │   ├── App.jsx            # Displays the health-check result
 │   │   └── main.jsx
 │   ├── index.html
@@ -49,6 +50,7 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 | | `MONGODB_DB_NAME` | Database name: `capstone_dev` locally, `capstone` in production (see below) |
 | | `CORS_ORIGINS` | Comma-separated origins allowed to call the API |
 | `frontend/.env.local` | `VITE_API_BASE_URL` | Backend base URL, no trailing slash |
+| | `VITE_LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` or `silent`. Set in Vercel for production; read at build time |
 
 Copy the examples and fill in real values:
 
