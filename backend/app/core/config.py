@@ -1,16 +1,30 @@
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables (or backend/.env)."""
+    """Application settings loaded from environment variables (or backend/.env).
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    Values that differ between dev and prod have no default, so a missing
+    variable stops the app at startup instead of silently using the wrong world.
+    """
+
+    # hide_input_in_errors: a config error must never echo values such as the
+    # MongoDB URI (which contains the password) into the logs.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     mongodb_uri: str
-    mongodb_db_name: str = "capstone"
+    mongodb_db_name: str
     cors_origins: str = "http://localhost:5173"
+    log_level: Literal["debug", "info", "warn", "error"] = "info"
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _lowercase_level(cls, value: str) -> str:
+        return value.lower() if isinstance(value, str) else value
 
     @property
     def cors_origin_list(self) -> list[str]:

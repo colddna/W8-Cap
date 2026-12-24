@@ -15,7 +15,10 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            # App factory: CORS, lifespan (DB connect/close), router mount
-│   │   ├── core/config.py     # Settings read from environment variables / .env
+│   │   ├── core/
+│   │   │   ├── config.py      # Settings read from environment variables / .env
+│   │   │   ├── logging.py     # log.debug/info/warn/error(event, details) -> one JSON line
+│   │   │   └── middleware.py  # Logs request_start / request_done / request_failed
 │   │   ├── db/mongodb.py      # Mongo client lifecycle, get_db(), ping()
 │   │   ├── api/
 │   │   │   ├── router.py      # /api prefix; register every resource router here
@@ -47,8 +50,9 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 | File | Variable | Purpose |
 |------|----------|---------|
 | `backend/.env` | `MONGODB_URI` | MongoDB connection string (contains credentials — never commit) |
-| | `MONGODB_DB_NAME` | Database name: `capstone_dev` locally, `capstone` in production (see below) |
+| | `MONGODB_DB_NAME` | **Required.** `capstone_dev` locally, `capstone` in production (see below) |
 | | `CORS_ORIGINS` | Comma-separated origins allowed to call the API |
+| | `LOG_LEVEL` | `debug` locally, `info` in production (default `info`) |
 | `frontend/.env.local` | `VITE_API_BASE_URL` | Backend base URL, no trailing slash |
 | | `VITE_LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` or `silent`. Set in Vercel for production; read at build time |
 
@@ -69,6 +73,8 @@ Local development and the Render deployment share one MongoDB cluster (the same 
 |-------------|----------------|-------------------|
 | Development (your machine) | `backend/.env` | `capstone_dev` |
 | Production (Render) | Render → Environment | `capstone` |
+
+`MONGODB_DB_NAME` has no default in the code: if it is missing, the app refuses to start rather than guessing which database to use.
 
 MongoDB creates a database the first time data is written to it, so neither appears in Atlas until the app saves something. To reset development data, drop `capstone_dev` in Atlas; production is unaffected.
 
@@ -104,6 +110,52 @@ npm run dev        # http://localhost:5173
    - `Backend: unreachable` means the backend isn't running, `VITE_API_BASE_URL` is wrong, or CORS is blocking the request (check the browser console; make sure the frontend's origin is in `CORS_ORIGINS`).
 3. Interactive API docs: http://localhost:8000/docs
 
+## Logging
+
+The backend writes one JSON line per event to stdout, which Render collects under **Logs**:
+
+```json
+{"ts": "2026-12-24T20:10:12.343+00:00", "level": "info", "event": "request_done", "details": {"method": "GET", "route": "/api/health", "status": 200, "ms": 936.9}}
+```
+
+Call it from anywhere in the backend:
+
+```python
+from app.core.logging import log
+log.info("item_created", {"item_id": item_id})
+```
+
+| Event | Level | When |
+|-------|-------|------|
+| `app_started` / `app_stopped` | info | Startup (with database name and log level) / shutdown |
+| `request_start` / `request_done` | info | Every request, from middleware: method, route, status, ms |
+| `request_failed` | error | A route raised: error type and message; the client gets a 500 |
+| `request_failed_trace` | debug | Full traceback for the same failure (dev only) |
+| `db_ping_failed` | warn | Health check could not reach MongoDB |
+| `health_checked` | debug | Every health check (used to prove the dev/prod split) |
+
+**Rules: never log secrets.** Log facts and IDs, never request bodies, headers, query strings, tokens or the MongoDB URI. The middleware logs only the path, and settings errors hide input values so a bad config cannot print the connection string.
+
+### Requests, errors and latency in production
+
+In Render → your service → **Logs**, search:
+- `request_done`: how many requests (each has `status` and `ms`, so you can see how slow)
+- `request_failed`: how many errors
+- `"status": 5`: server-error responses
+
+### Proving dev and prod never mix
+
+Same code, different config:
+
+| | Dev sandbox | Production |
+|---|---|---|
+| Runs on | your machine | Render + Vercel |
+| Database | `capstone_dev` | `capstone` |
+| `LOG_LEVEL` | `debug` | `info` |
+| Secrets live in | `backend/.env` (git-ignored) | Render / Vercel dashboards only |
+
+To check: call `/api/health` in both. Locally the terminal shows a `health_checked` debug line; in Render's logs it is absent, and only `request_start` / `request_done` appear. The `app_started` line in each also shows which database that world uses.
+
 ## Deploy
 
 ### 1. MongoDB Atlas
@@ -121,7 +173,7 @@ Push the repo to GitHub, then either:
   - Build Command: `pip install -r requirements.txt`
   - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
   - Health Check Path: `/api/health`
-  - Environment: `MONGODB_URI`, `MONGODB_DB_NAME=capstone` (the production database), `CORS_ORIGINS`
+  - Environment: `MONGODB_URI`, `MONGODB_DB_NAME=capstone` (the production database), `CORS_ORIGINS`, `LOG_LEVEL=info`
 
 Until the frontend exists, set `CORS_ORIGINS` to `http://localhost:5173`. Check `https://<your-service>.onrender.com/api/health`.
 
