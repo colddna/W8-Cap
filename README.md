@@ -46,7 +46,7 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 | File | Variable | Purpose |
 |------|----------|---------|
 | `backend/.env` | `MONGODB_URI` | MongoDB connection string (contains credentials — never commit) |
-| | `MONGODB_DB_NAME` | Database name (default `capstone`) |
+| | `MONGODB_DB_NAME` | Database name: `capstone_dev` locally, `capstone` in production (see below) |
 | | `CORS_ORIGINS` | Comma-separated origins allowed to call the API |
 | `frontend/.env.local` | `VITE_API_BASE_URL` | Backend base URL, no trailing slash |
 
@@ -56,6 +56,19 @@ Copy the examples and fill in real values:
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 ```
+
+`frontend/.env.local` is optional locally: without it, the frontend calls `http://localhost:8000`.
+
+### Development vs. production databases
+
+Local development and the Render deployment share one MongoDB cluster (the same `MONGODB_URI`) but use **separate databases**, so test data never mixes with real data:
+
+| Environment | Where it's set | `MONGODB_DB_NAME` |
+|-------------|----------------|-------------------|
+| Development (your machine) | `backend/.env` | `capstone_dev` |
+| Production (Render) | Render → Environment | `capstone` |
+
+MongoDB creates a database the first time data is written to it, so neither appears in Atlas until the app saves something. To reset development data, drop `capstone_dev` in Atlas; production is unaffected.
 
 ## Run locally
 
@@ -106,7 +119,7 @@ Push the repo to GitHub, then either:
   - Build Command: `pip install -r requirements.txt`
   - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
   - Health Check Path: `/api/health`
-  - Environment: `MONGODB_URI`, `MONGODB_DB_NAME`, `CORS_ORIGINS`
+  - Environment: `MONGODB_URI`, `MONGODB_DB_NAME=capstone` (the production database), `CORS_ORIGINS`
 
 Until the frontend exists, set `CORS_ORIGINS` to `http://localhost:5173`. Check `https://<your-service>.onrender.com/api/health`.
 
