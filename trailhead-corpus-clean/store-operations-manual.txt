@@ -1,0 +1,334 @@
+trailhead supply co. - store operations manual
+
+location: 214 pine street, pinedale, wy 82941
+phone: (307) 367-4180
+store hours: monday-saturday 9:00am-6:00pm, sunday 10:00am-4:00pm
+
+about this manual
+
+this manual is the day-to-day operating guide for everyone who works a shift at trailhead supply co. it covers the procedures you'll run most often: opening and closing the store, handling cash, processing returns, helping unhappy customers, taking in repairs, renting gear, and what to do when something goes wrong.
+
+keep a copy at the front register and a copy in the back office. if a procedure here ever conflicts with a more specific policy document (for example, the returns & shipping policy or the employee handbook), the specific policy document wins. this manual tells you the steps; those documents hold the rules.
+
+if you're ever unsure who to ask, here's the team:
+
+greta lindqvist - ceo / owner
+cal okafor - coo
+priya nair - retail floor manager
+rosa iglesias - customer experience lead
+devon walsh - e-commerce & fulfillment lead
+sam whitfield - buyer / inventory manager
+lewis tran - repair shop technician
+hana kim - marketing & community
+brett castellano - senior sales associate
+nadia foster - bookkeeper (part-time)
+
+when this manual says "the on-shift manager," it means whichever of priya, rosa, brett, or another designated lead is running the floor that day.
+
+1. opening procedure
+
+the opening shift sets the tone for the whole day. give yourself at least 30 minutes before the doors open so you're never rushing the count or the floor walk.
+
+1. arrive by 8:30am. park in the rear lot and enter through the back staff door. never prop the front door open before the store is ready.
+2. unlock and re-secure the back door. lock it behind you. the store is not open to walk-ins until 9:00am sharp (10:00am on sunday).
+3. disarm the alarm. the keypad is on the wall just inside the back door. enter your assigned code within 30 seconds of opening the door. if the panel shows a fault or a zone trouble light, do not ignore it - call the on-shift manager before going further.
+4. turn on the lights. hit the main bank of switches in the back hallway first, then the sales-floor switches behind the front counter. turn on the window display lights last so the storefront looks "open" from the street.
+5. power up the back office. turn on the office computer, the receipt printer, and the label printer if you'll be tagging stock.
+6. start the pos. wake the front register, log in with your associate credentials, and open a new sales session for the day. confirm the date and the assigned drawer match.
+7. verify the guest network is up. confirm the trailhead-guest wifi network is broadcasting (check from your own phone). customers ask for it constantly. never share the password verbally or in writing - direct them to the printed card at the counter.
+8. count the float. count the register drawer and confirm it holds the standard $200 float (see section 3 for the breakdown). if the count is off, do not "fix" it yourself - note the amount and call the on-shift manager or nadia foster.
+9. walk the sales floor. do a quick loop:
+straighten displays knocked out of place.
+check that price tags are present and facing out.
+pick up any trash or stray hangers.
+confirm fitting rooms are empty and clean.
+make sure aisles are clear and nothing is a trip hazard.
+10. check the repair pickup shelf. note any completed repairs waiting for customer pickup so you're ready if someone comes in for theirs (see section 8).
+11. set out the day's essentials. receipt paper, gift cards, shopping bags, and a working pen at the register. unlock the display cases that hold higher-value items.
+12. unlock the front door at 9:00am. (10:00am on sunday.) flip the sign to open, turn on the open light, and you're live.
+
+if you are opening alone and anything feels wrong - the door already unlocked, the alarm already disarmed, signs of forced entry - do not enter. step back outside, call the on-shift manager, and if you suspect a break-in call 911.
+
+2. closing procedure
+
+closing is about leaving the store clean, secure, and ready for tomorrow's opener. start the wind-down a few minutes before close, but never rush a customer out the door - finish helping anyone already in the store.
+
+1. begin at the posted closing time. that's 6:00pm monday-saturday and 4:00pm sunday. turn off the open light and flip the sign to closed. lock the front door once the last customer has left.
+2. walk the floor for stragglers. check fitting rooms, the repair area, and the back corners to confirm no customers remain.
+3. cash out the register. run the end-of-day count and reconcile against the pos total (full steps in section 3). pull the day's cash for deposit, leaving the $200 float in the drawer for tomorrow.
+4. close the pos batch. run the close/settlement on the card terminal so the day's card transactions batch out. print the closing report and leave it in the office tray for nadia foster.
+5. secure cash and reports. place the deposit bag and reconciliation report in the safe. lock the drawer.
+6. tidy the sales floor. re-fold and re-rack returned try-ons, straighten displays, face the shelves, and run the vacuum or broom over high-traffic areas. empty the front trash if it's full.
+7. lock the display cases. secure any cases holding high-value items.
+8. check the back. confirm the back staff door is locked, the receiving door is locked, and any space heaters or non-essential equipment are off.
+9. turn off the lights. window displays first, then the sales floor, then the back hallway. leave designated security/night lights on per the switch labels.
+10. arm the alarm. set the alarm from the back-door keypad. wait for the confirmation tone, then exit through the back door within the exit delay.
+11. lock the back door behind you and physically check that it's secured.
+12. final walk-around. confirm the front door is locked from the outside and the storefront looks buttoned up.
+
+3. register & cash handling
+
+cash is one of the few places a small mistake becomes a real problem fast. follow these steps exactly, every shift.
+
+the float
+
+every drawer starts and ends the day with a $200 float. the standard breakdown is:
+
+$50 in ones
+$40 in fives
+$50 in tens
+$40 in twenties
+$20 in coin (assorted rolls and loose)
+
+counts can drift slightly as you make change - what matters is that the drawer totals $200 at open and that $200 stays in the drawer at close.
+
+during the day
+
+1. one cashier per drawer where possible. if you take over a drawer mid-shift, do a quick count first so any discrepancy is tied to the right person.
+2. make change carefully. count the customer's bill into the drawer after you've handed back their change, not before, so there's no confusion about what they gave you.
+3. keep large bills under the till tray. move $50 and $100 bills under the cash tray as you take them rather than leaving them in the open slots.
+4. do cash drops over the threshold. when the cash in the drawer (excluding the $200 float) exceeds $300, do a cash drop:
+count out the excess in round amounts.
+place it in a drop envelope and write the date, time, drawer number, and amount on the front.
+initial it and place it in the safe.
+note the drop in the pos or the drop log.
+don't let the drawer hold more loose cash than it needs to.
+
+refunds
+
+1. refunds require a manager pin. no refund or override goes through on an associate login alone - a manager (priya, rosa, brett, or another lead) must enter their pin at the terminal.
+2. never share or write down a manager pin, and never enter a refund under someone else's pin. the manager who authorizes the refund must be the one to enter it.
+3. follow the full return steps in section 4 - the refund itself is the last step there.
+
+end-of-day reconciliation
+
+1. run the pos end-of-day report to get the expected cash total.
+2. count the full drawer.
+3. subtract the $200 float. the remainder should match the pos-expected cash (cash sales minus cash refunds and any drops already pulled).
+4. if it matches, pull the cash for deposit, leave the float, and record the reconciliation.
+5. if it's off:
+recount once, slowly. most discrepancies are a miscount.
+check for an un-logged cash drop, a refund entered as the wrong type, or a transaction rung on the wrong drawer.
+small discrepancy (under $5): note the over/short on the reconciliation sheet and move on. it will be reviewed.
+larger discrepancy ($5 or more): do not adjust anything to "make it balance." note the exact amount and the details, then call nadia foster (bookkeeper). if nadia isn't reachable, call cal okafor (coo).
+6. lock the deposit and reconciliation report in the safe. never take cash home, and never leave the deposit out overnight.
+
+4. processing a customer return
+
+this section covers the register steps for a return. the rules - what's eligible, the time windows, what condition an item must be in - live in the returns & shipping policy. that document is the source of truth. when in doubt about whether a return qualifies, read the policy or ask the on-shift manager; don't guess.
+
+in short, the policy allows refunds within a 30-day window and exchanges or store credit within 45 days, but always confirm the current policy rather than relying on memory.
+
+1. greet the customer and find out what they want - a refund, an exchange, or store credit. this affects which window applies.
+2. confirm the item is within the return window. use the receipt or order date against the returns & shipping policy:
+for a refund, the item must be within the 30-day window.
+for an exchange or store credit, the item must be within the 45-day window.
+if the customer is outside the applicable window, don't promise anything - explain the policy and, if they'd like, call the on-shift manager to see whether any exception applies.
+3. inspect the item's condition and tags. per the policy, confirm the item is in resalable condition with tags attached (or matching the policy's condition requirements for that category). worn, washed, or damaged items generally don't qualify for a standard refund - flag these for the manager.
+4. look up the proof of purchase.
+in-store purchase: scan or enter the receipt to pull up the original transaction.
+online order: look up the order in the e-commerce system by order number, email, or name. if you can't find it, contact devon walsh (e-commerce & fulfillment lead) before processing.
+5. process the refund or exchange in the pos.
+refunds go back to the original payment method. card purchases refund to the same card; cash purchases refund as cash; gift-card purchases refund to store credit.
+a manager pin is required to authorize the refund or override (see section 3).
+for an exchange, ring the return and the new item so the receipt shows both, and collect or refund any price difference.
+6. hand the customer their refund receipt and confirm how long a card refund may take to appear (per the returns & shipping policy).
+7. route the returned item:
+resalable, with tags: re-tag if needed and restock it on the floor.
+lightly used or out of season: route to the clearance area per sam whitfield's clearance guidance.
+worn or damaged but fixable: route to lewis tran in the repair shop to assess (see section 8).
+damaged and not resalable: set it aside in the back for the manager to mark down or write off - don't return it to the floor.
+8. log the return. record it in the returns log (date, item, reason, refund/exchange, and who authorized). accurate logging helps sam and devon track patterns and defective products.
+
+5. handling a customer complaint
+
+most complaints are recoverable if you stay calm and treat the person like a guest, not a problem. the goal is a customer who leaves feeling heard, even when we can't give them exactly what they asked for.
+
+1. listen first. don't interrupt. let the customer tell the whole story before you respond. people often just need to be heard.
+2. acknowledge it sincerely. "i'm sorry that happened - let's figure this out." don't get defensive, don't blame a coworker, and don't blame the customer.
+3. get the facts. ask clarifying questions: what did they buy or expect? when? do they have a receipt or order number? repeat the key points back so they know you understood.
+4. resolve within your authority. if the fix is something you're empowered to do - a return within policy, a swap, a small courtesy like helping re-fit a pack - do it. aim to solve it at the counter whenever you can.
+5. escalate when it's beyond you. pull in a manager when:
+the customer is asking for an exception to policy.
+the complaint involves a refund or amount beyond your authority.
+the customer is upset and asking for a manager.
+you're simply not sure of the right call.
+escalate to priya nair (retail floor manager) for floor and product issues, or to rosa iglesias (customer experience lead) for service-quality and follow-up issues. hand off calmly: introduce the customer and summarize what you've already learned so they don't have to repeat themselves.
+6. follow through. if you promise a callback or a fixed order, make sure it actually happens - assign it to a name, not "someone."
+7. log the complaint. record it in the complaint log: date, customer, what happened, how it was resolved, and who handled it. patterns in the log help us fix root causes instead of the same complaint over and over.
+
+a customer who complains and gets a good response often becomes a regular. treat every complaint as a chance to earn that.
+
+6. onboarding a new hire
+
+a good first week makes the difference between a hire who sticks and one who quietly drifts away. this section covers the operational steps. the employee handbook holds the benefits, pay, scheduling, and conduct policies - make sure the new hire receives and reads it.
+
+before day one
+
+1. paperwork to nadia foster. confirm the new hire has completed and returned all onboarding paperwork (tax forms, direct deposit, emergency contact, signed offer) to nadia foster before their first shift. they can't be put on payroll without it.
+2. set up access. the manager requests a pos associate login and an alarm code for the new hire ahead of day one.
+3. schedule the first shifts as shadowing shifts (see first week) and put them on the schedule.
+4. pull a buddy. assign an experienced associate (often brett castellano or another senior associate) to be the new hire's go-to person.
+
+day one
+
+1. welcome and store tour. walk the whole store: sales floor and departments, fitting rooms, register, back office, receiving, repair shop, restrooms, break area, and emergency exits. point out fire extinguishers and the first-aid kit.
+2. hand over the employee handbook. give them a copy of the employee handbook, confirm they know it's the source for policies and benefits, and ask them to read it within their first week and sign the acknowledgment.
+3. set up their pos login. have them log in, run a practice/no-sale transaction, and walk through ringing a sale, the basics of returns (manager-pin steps from section 4), and the guest wifi question (point them to the trailhead-guest card, no password shared).
+4. cover the basics of opening/closing at a high level, and where this manual lives.
+5. introduce the team and the buddy. make sure they know who to ask for what.
+
+first week
+
+1. shadow shifts. the new hire works alongside their buddy: watching, then doing under supervision, then doing solo for simple tasks. cover register, returns, the floor walk, and customer greeting.
+2. daily check-in. the buddy or manager checks in at the end of each shift - what went well, what felt confusing.
+3. build confidence gradually. don't leave a brand-new hire alone on a closing or cash-out until they've done several with support.
+
+30 / 60 / 90-day check-ins
+
+1. 30 days: the manager sits down with the new hire to review how it's going, answer questions, and confirm they're comfortable with core procedures.
+2. 60 days: check on growth areas and give specific feedback. identify any training gaps.
+3. 90 days: a fuller review of performance and fit, with goals for the next stretch. loop in priya nair or the relevant manager.
+
+7. receiving & restocking inventory
+
+deliveries arrive at the receiving door. handle them promptly so stock isn't sitting in boxes when it could be selling.
+
+1. receive the delivery. accept the boxes, sign for the count of cartons (not the contents yet), and move them into the receiving area. don't sign that the contents are correct until you've actually checked.
+2. find the purchase order. pull the matching purchase order (po) for the shipment. sam whitfield keeps open pos in the receiving binder and the inventory system.
+3. check the delivery against the po. open the boxes and verify:
+the items match what was ordered (style, color, size run).
+the quantities match the po.
+nothing is damaged, crushed, or missing.
+note any shortages, overages, or damaged goods on the packing slip.
+4. log it with sam whitfield. sam whitfield (buyer / inventory manager) logs the received stock into the inventory system so counts stay accurate. if sam isn't in, set the paperwork aside in his tray and flag discrepancies - don't enter inventory under your own guesswork.
+5. report problems immediately. if something's wrong (wrong item, big shortage, damage), tell sam so he can contact the vendor while it's still fresh.
+6. price and tag. print and attach price tags / labels per the inventory system. confirm prices match the system before tagging. remove or update any old tags.
+7. stock the floor. place new stock in its department. follow first-in/first-out where it matters - bring older stock forward, put new stock behind. keep displays full and faced.
+8. move overflow to backstock. anything the floor can't hold goes to the labeled backstock area, organized by category so it's easy to find for restocking. don't leave empty boxes blocking aisles or exits - break them down and recycle them.
+
+8. repair intake
+
+trailhead's repair shop is part of what makes us different. lewis tran runs it, but anyone on the floor may need to take in a drop-off when lewis is busy.
+
+1. greet the customer and look at the item. find out what's wrong - a busted zipper, a torn seam, a delaminated boot, a tent pole, a broken pack buckle.
+2. set expectations honestly. don't promise a turnaround or a price you can't back up. if you're not sure it's fixable, say so and let lewis make the call.
+3. have lewis tran assess it. lewis tran (repair shop technician) inspects the item and writes an estimate - what the repair involves, the expected cost, and a rough timeline. if lewis isn't available, take the item in as "pending assessment" and tell the customer lewis will follow up with the estimate before any work begins.
+4. tag the item. lewis tags the gear with a repair tag showing the ticket number, customer name, and a short description. the tag stays on the item the entire time it's in the shop.
+5. create a repair ticket. open a repair ticket in the system (or the repair log) capturing:
+customer name and phone number.
+item description and the problem.
+the estimate and approval status.
+any deposit taken.
+drop-off date and target ready date.
+6. give the customer their copy. hand them the customer copy of the ticket (or the ticket number) so they can reference it at pickup.
+7. get approval before doing the work. no repair beyond the agreed estimate happens without the customer okaying it. if the job turns out bigger than estimated, lewis contacts the customer before continuing.
+8. notify the customer when ready. when the repair is done, call or message the customer that it's ready for pickup. move the item to the repair pickup shelf and note it so the opener sees it (section 1).
+9. at pickup, confirm the customer's name against the ticket, collect any balance due, and have them check the repair before they leave.
+
+9. rental checkout & return
+
+we rent gear so customers can try the outdoors before they invest. rentals only work if gear comes back in shape to rent again - so the inspection steps matter.
+
+checking out a rental
+
+1. confirm availability and fit. make sure the item is rentable and is the right size for the customer.
+2. collect a valid photo id and a deposit.
+take a government-issued photo id and record the renter's name and contact info on the rental agreement.
+collect the deposit for the item per the rental rate sheet. the deposit is refundable when the gear comes back on time and in good condition.
+3. inspect the gear together - going out. before it leaves, inspect the item with the customer and note its condition on the agreement (existing scuffs, wear, missing accessories). both of you should agree on the starting condition so there's no dispute at return.
+4. complete the rental agreement. record:
+item(s) and any included accessories.
+checkout date and the due date.
+deposit amount and rental rate.
+the agreed out-condition.
+have the customer sign it.
+5. go over the basics. remind them of the due date, the late-fee policy (below), and that the gear should come back clean and dry.
+
+returning a rental
+
+1. inspect the gear - coming in. check the returned item against the out-condition noted at checkout. look for new damage, missing parts, or excessive wear.
+2. check the return date for late fees.
+on time and in good condition: refund the full deposit and close out the rental.
+late: apply the late fee per the rental rate sheet for each day past the due date, deducting it from the deposit before refunding the remainder.
+damaged or missing parts: flag it for the on-shift manager. repair or replacement costs may be deducted from the deposit per the agreement. don't decide a damage charge on your own - get the manager.
+3. refund the deposit (less any late fee or damage charge) to the original payment method, using a manager pin if the system treats it as a refund/override.
+4. clean and inspect for re-rental. wipe down, dry out, and check the gear over. if it needs work, route it to lewis tran (section 8) rather than putting it back in the rental pool damaged.
+5. restock the rental item in the rental area and mark it available in the system so it can go out again.
+6. file the completed agreement so we have a record of the full rental.
+
+10. opening & closing checklists
+
+quick daily reference. use these alongside the full procedures in sections 1 and 2.
+
+opening checklist
+
+[ ] arrive by 8:30am; enter through the back, lock the door behind you
+[ ] disarm the alarm; report any fault
+[ ] lights on - back, floor, then window displays
+[ ] power up office computer, receipt printer, label printer
+[ ] start the pos; open the day's sales session
+[ ] confirm the trailhead-guest wifi is broadcasting
+[ ] count the drawer - confirm the $200 float
+[ ] walk the sales floor; straighten, clean, clear hazards
+[ ] check the repair pickup shelf
+[ ] stock the register (receipt paper, bags, pens, gift cards)
+[ ] unlock display cases
+[ ] unlock the front door at 9:00am (10:00am sunday); flip sign to open
+
+closing checklist
+
+[ ] at close, open light off, sign to closed, front door locked after last customer
+[ ] walk the floor - confirm no customers remain
+[ ] cash out and reconcile against the pos; leave the $200 float
+[ ] close the pos batch; print the closing report
+[ ] deposit bag + report into the safe; lock the drawer
+[ ] tidy the floor - re-rack, face shelves, sweep/vacuum
+[ ] lock display cases
+[ ] confirm back staff door and receiving door are locked
+[ ] turn off heaters/non-essential equipment
+[ ] lights off - displays, floor, then hallway (leave night lights)
+[ ] arm the alarm; wait for confirmation
+[ ] lock the back door; final exterior walk-around
+
+11. emergency procedures
+
+your first job in any emergency is the safety of people - customers, coworkers, and yourself. property comes second. stay calm; people will follow your lead.
+
+medical / injury
+
+1. check the scene and the person. make sure it's safe to approach. don't move someone who's badly hurt unless they're in immediate danger.
+2. call 911 for anything serious - chest pain, severe bleeding, a bad fall, a head injury, trouble breathing, or any time you're unsure. it's always better to call.
+3. notify the on-shift manager immediately so they can help manage the situation and the floor.
+4. give first aid only within your training. the first-aid kit is in the back office/break area. stay with the person and keep them calm until help arrives.
+5. clear the area so responders can reach the person and other customers stay safe.
+6. file an incident report. once the person is cared for, write up what happened: date, time, who was involved, what occurred, what was done, and any witnesses. give it to the on-shift manager, who routes it to cal okafor.
+
+fire / evacuation
+
+1. if you see fire or smoke, alert everyone in the store calmly and clearly.
+2. for a small, contained fire (like a trash can), use a fire extinguisher only if you're trained and it's safe - aim at the base, sweep side to side. if it's not immediately controllable, leave it.
+3. evacuate. move customers and staff out the nearest safe exit. don't let anyone go back for belongings.
+4. call 911 from a safe distance.
+5. account for people. gather staff at the designated meeting point in the parking lot and confirm everyone's out.
+6. don't re-enter until the fire department says it's safe.
+7. notify the on-shift manager and cal okafor, and file an incident report afterward.
+
+severe-weather closure
+
+pinedale weather can turn fast. winter storms, high wind, and dangerous cold can all justify closing or delaying open.
+
+1. watch official sources. follow local weather alerts and road conditions before and during your shift.
+2. a closure decision is the manager's call. only the on-shift manager, priya nair, cal okafor, or greta lindqvist decides to close early, delay opening, or stay closed. don't decide on your own - call them.
+3. if told to close:
+help any customers in the store wrap up and leave safely.
+run the closing procedure (section 2) if there's time and it's safe to do so.
+at minimum, secure the registers and cash, lock the doors, and arm the alarm.
+4. communicate the closure. the manager coordinates with hana kim to post the closure on our channels so customers aren't driving out for nothing.
+5. stay safe getting home. don't put yourself at risk to finish a non-essential task. if conditions are dangerous, securing the store and leaving comes first.
+
+questions?
+
+if a situation isn't covered here, use good judgment, keep people safe, and ask. reach the store at (307) 367-4180. for floor and product questions, ask priya nair. for customer-service questions, ask rosa iglesias. for cash and bookkeeping, ask nadia foster. for anything bigger, the door's always open with cal okafor and greta lindqvist.
+
+thanks for taking care of the store - and the people in it.
