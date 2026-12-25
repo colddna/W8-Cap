@@ -263,33 +263,33 @@ quick daily reference. use these alongside the full procedures in sections 1 and
 
 opening checklist
 
-[ ] arrive by 8:30am; enter through the back, lock the door behind you
-[ ] disarm the alarm; report any fault
-[ ] lights on - back, floor, then window displays
-[ ] power up office computer, receipt printer, label printer
-[ ] start the pos; open the day's sales session
-[ ] confirm the trailhead-guest wifi is broadcasting
-[ ] count the drawer - confirm the $200 float
-[ ] walk the sales floor; straighten, clean, clear hazards
-[ ] check the repair pickup shelf
-[ ] stock the register (receipt paper, bags, pens, gift cards)
-[ ] unlock display cases
-[ ] unlock the front door at 9:00am (10:00am sunday); flip sign to open
+arrive by 8:30am; enter through the back, lock the door behind you
+disarm the alarm; report any fault
+lights on - back, floor, then window displays
+power up office computer, receipt printer, label printer
+start the pos; open the day's sales session
+confirm the trailhead-guest wifi is broadcasting
+count the drawer - confirm the $200 float
+walk the sales floor; straighten, clean, clear hazards
+check the repair pickup shelf
+stock the register (receipt paper, bags, pens, gift cards)
+unlock display cases
+unlock the front door at 9:00am (10:00am sunday); flip sign to open
 
 closing checklist
 
-[ ] at close, open light off, sign to closed, front door locked after last customer
-[ ] walk the floor - confirm no customers remain
-[ ] cash out and reconcile against the pos; leave the $200 float
-[ ] close the pos batch; print the closing report
-[ ] deposit bag + report into the safe; lock the drawer
-[ ] tidy the floor - re-rack, face shelves, sweep/vacuum
-[ ] lock display cases
-[ ] confirm back staff door and receiving door are locked
-[ ] turn off heaters/non-essential equipment
-[ ] lights off - displays, floor, then hallway (leave night lights)
-[ ] arm the alarm; wait for confirmation
-[ ] lock the back door; final exterior walk-around
+at close, open light off, sign to closed, front door locked after last customer
+walk the floor - confirm no customers remain
+cash out and reconcile against the pos; leave the $200 float
+close the pos batch; print the closing report
+deposit bag + report into the safe; lock the drawer
+tidy the floor - re-rack, face shelves, sweep/vacuum
+lock display cases
+confirm back staff door and receiving door are locked
+turn off heaters/non-essential equipment
+lights off - displays, floor, then hallway (leave night lights)
+arm the alarm; wait for confirmation
+lock the back door; final exterior walk-around
 
 11. emergency procedures
 
