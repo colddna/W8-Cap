@@ -1,0 +1,2 @@
+# Chroma vector store: committed so Render can serve /api/search; never touch its bytes.
+chroma_store/** binary

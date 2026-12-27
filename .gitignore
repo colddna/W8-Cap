@@ -20,6 +20,5 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Ingestion environment and local vector store (rebuilt by scripts/ingest_chroma.py)
+# Ingestion environment
 .venv-ingest/
-chroma_store/
