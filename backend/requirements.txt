@@ -2,3 +2,7 @@ fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30
 pymongo>=4.10,<5.0
 pydantic-settings>=2.4
+# Vector store for /api/search; same versions as scripts/requirements-ingest.txt.
+chromadb==1.5.9
+# tokenizers 1.0 removed a function chromadb 1.5.9 calls.
+tokenizers<1.0

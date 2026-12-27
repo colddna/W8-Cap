@@ -8,6 +8,7 @@ from app.core.config import get_settings
 from app.core.logging import log, setup_logging
 from app.core.middleware import log_requests
 from app.db import mongodb
+from app.services import search
 
 settings = get_settings()
 setup_logging(settings.log_level)
@@ -16,6 +17,7 @@ setup_logging(settings.log_level)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await mongodb.connect()
+    search.open_store()
     log.info("app_started", {"database": settings.mongodb_db_name, "log_level": settings.log_level})
     yield
     await mongodb.close()

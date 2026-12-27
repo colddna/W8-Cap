@@ -1,8 +1,12 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/app/core/config.py -> the repository root, where scripts/ingest_chroma.py builds the store.
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -20,6 +24,9 @@ class Settings(BaseSettings):
     mongodb_db_name: str
     cors_origins: str = "http://localhost:5173"
     log_level: Literal["debug", "info", "warn", "error"] = "info"
+    # Vector store for /api/search (built by scripts/ingest_chroma.py).
+    chroma_path: str = str(_REPO_ROOT / "chroma_store")
+    chroma_collection: str = "trailhead"
 
     @field_validator("log_level", mode="before")
     @classmethod
