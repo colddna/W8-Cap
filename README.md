@@ -1,12 +1,13 @@
 # Capstone — FastAPI + MongoDB + React
 
-A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, which checks its connection to MongoDB.
+A minimal full-stack app: a React (Vite) frontend calls a FastAPI backend, which checks its connection to MongoDB and searches the Trailhead documents (a vector store built from the course corpus).
 
 | Layer    | Tech                         | Hosting |
 |----------|------------------------------|---------|
 | Frontend | React 19 + Vite              | Vercel  |
 | Backend  | Python 3.12, FastAPI, PyMongo (async) | Render  |
 | Database | MongoDB (document store), e.g. MongoDB Atlas | Atlas |
+| Search   | Chroma vector store, all-MiniLM-L6-v2 embeddings | In the repo (`chroma_store/`), opened by the backend |
 
 ## Folder structure
 
@@ -23,9 +24,11 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 │   │   ├── api/
 │   │   │   ├── router.py      # /api prefix; register every resource router here
 │   │   │   └── routes/
-│   │   │       └── health.py  # GET /api/health
+│   │   │       ├── health.py  # GET /api/health
+│   │   │       └── search.py  # POST /api/search
 │   │   ├── models/            # Future: Pydantic document schemas, one file per resource
-│   │   └── services/          # Future: business logic / collection access per resource
+│   │   └── services/
+│   │       └── search.py      # Opens the Chroma store at startup, runs queries
 │   ├── requirements.txt
 │   ├── .python-version        # Python version used by Render
 │   └── .env.example
@@ -33,13 +36,23 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 │   ├── src/
 │   │   ├── api/client.js      # All backend calls; reads VITE_API_BASE_URL
 │   │   ├── lib/log.js         # log.debug/info/warn/error(event, details); level from VITE_LOG_LEVEL
-│   │   ├── App.jsx            # Displays the health-check result
+│   │   ├── App.jsx            # Health-check result, search box and results
 │   │   └── main.jsx
 │   ├── index.html
 │   ├── vite.config.js
 │   ├── package.json
 │   └── .env.example
+├── scripts/                   # Corpus pipeline (see "Search pipeline" below)
+│   ├── clean_corpus.py        # Originals -> lowercase plain text
+│   ├── chunk_document.py      # One cleaned file -> JSONL chunks
+│   ├── ingest_chroma.py       # Chunks -> embeddings -> chroma_store/
+│   ├── view_store.py          # Count, list, show and search the store
+│   └── requirements-ingest.txt
+├── trailhead-corpus-clean/    # Cleaned documents (originals in trailhead-corpus/ are not committed)
+├── trailhead-chunks/          # 181 chunks as JSONL, one file per document
+├── chroma_store/              # The vector store; committed so Render can serve search
 ├── render.yaml                # Render Blueprint for the backend
+├── .gitattributes             # Marks chroma_store/ as binary
 └── .gitignore                 # Excludes .env files, venvs, node_modules, build output
 ```
 
@@ -53,6 +66,8 @@ A minimal full-stack scaffold: a React (Vite) frontend calls a FastAPI backend, 
 | | `MONGODB_DB_NAME` | **Required.** `capstone_dev` locally, `capstone` in production (see below) |
 | | `CORS_ORIGINS` | Comma-separated origins allowed to call the API |
 | | `LOG_LEVEL` | `debug` locally, `info` in production (default `info`) |
+| | `CHROMA_PATH` | Optional. Vector store folder (default: `chroma_store/` at the repo root) |
+| | `CHROMA_COLLECTION` | Optional. Collection name (default `trailhead`) |
 | `frontend/.env.local` | `VITE_API_BASE_URL` | Backend base URL, no trailing slash |
 | | `VITE_LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` or `silent`. Set in Vercel for production; read at build time |
 
@@ -80,18 +95,22 @@ MongoDB creates a database the first time data is written to it, so neither appe
 
 ## Run locally
 
-Prerequisites: Python 3.12+, Node 20+, and a MongoDB instance (a free MongoDB Atlas cluster, or local `mongodb://localhost:27017`).
+Prerequisites: **Python 3.12–3.14**, Node 20+, and a MongoDB instance (a free MongoDB Atlas cluster, or local `mongodb://localhost:27017`).
+
+> Python 3.15 does not work yet: Chroma depends on `onnxruntime`, which has no 3.15 build, so `pip install` fails. Render uses 3.12 (`backend/.python-version`).
 
 **Backend** (terminal 1):
 
 ```bash
 cd backend
-python -m venv .venv
+uv venv --python 3.14 .venv     # or, if your default Python is 3.12-3.14: python -m venv .venv
 # Windows:      .venv\Scripts\activate
 # macOS/Linux:  source .venv/bin/activate
-pip install -r requirements.txt
+uv pip install -r requirements.txt   # or, with a python -m venv: pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
+
+On startup the terminal shows `search_store_opened` with `"chunks": 181` before `app_started`. Startup takes a few seconds because the embedding model loads; the first run downloads it (~80 MB) to `~/.cache/chroma`.
 
 **Frontend** (terminal 2):
 
@@ -108,7 +127,52 @@ npm run dev        # http://localhost:5173
    - DB unreachable (HTTP 503): `{"status": "degraded", "api": "ok", "database": "error: ServerSelectionTimeoutError"}` (takes ~5 s)
 2. **Frontend → Backend:** open http://localhost:5173. The page should list `Backend API: ok` and `Database: connected`.
    - `Backend: unreachable` means the backend isn't running, `VITE_API_BASE_URL` is wrong, or CORS is blocking the request (check the browser console; make sure the frontend's origin is in `CORS_ORIGINS`).
-3. Interactive API docs: http://localhost:8000/docs
+3. **Search:** on http://localhost:5173, ask "how long do i have to exchange an item?". You should get 3 passages, with "section 2 - exchanges & store credit" first.
+4. Interactive API docs: http://localhost:8000/docs
+
+## Search
+
+`POST /api/search` embeds the question with the same model as the corpus and returns the 3 closest passages.
+
+```bash
+curl -X POST http://localhost:8000/api/search -H "Content-Type: application/json" -d '{"query": "how long do i have to exchange an item?"}'
+```
+
+```json
+{"query": "how long do i have to exchange an item?",
+ "results": [{"id": "returns-shipping-policy-s03-p2", "source": "returns-shipping-policy.txt",
+              "section": "section 2 - exchanges & store credit", "part": 2, "parts": 2,
+              "distance": 0.3532, "text": "section 2 - exchanges & store credit\n\nthe difference matters. ..."}, ...]}
+```
+
+`distance` is cosine distance: lower means closer. Search always returns 3 passages, even for a question the documents can't answer, so a high distance is a sign of a weak match.
+
+| Response | Meaning |
+|----------|---------|
+| 200 | Results returned |
+| 422 | Empty question, or longer than 500 characters |
+| 503 | `search is not available`: the vector store was not found at startup (the rest of the API keeps working) |
+
+Use `http://` for localhost and `https://` for Render; sending `https://` to localhost gives an SSL `WRONG_VERSION_NUMBER` error.
+
+### Search pipeline
+
+The store is built offline from the Trailhead documents, then committed:
+
+| Step | Command (from the repo root) | Output |
+|------|------------------------------|--------|
+| 1. Clean | `python scripts/clean_corpus.py trailhead-corpus trailhead-corpus-clean` | Lowercase plain text; `pricing.csv` skipped |
+| 2. Chunk | `python scripts/chunk_document.py trailhead-corpus-clean/<file>.txt` (flags per file, below) | `trailhead-chunks/<file>.jsonl` |
+| 3. Embed + load | `.venv-ingest/Scripts/python.exe scripts/ingest_chroma.py` | `chroma_store/`, collection `trailhead`, 181 chunks |
+| 4. Inspect | `.venv-ingest/Scripts/python.exe scripts/view_store.py [list\|show <id>\|search]` | Count, chunk list, one chunk, or interactive search |
+
+Chunk flags: the policy and FAQ need none. The handbook uses `--by-chapter --chapter "a note before you begin" --chapter "a few final notes" --not-heading "greta & cal"`, and the operations manual uses `--by-chapter --chapter "about this manual" --chapter "questions?"`.
+
+Chunks are 800–1,000 characters (802 on average), prefixed with their section title, with whole-sentence overlap of about 11% inside a section. FAQ question-and-answer pairs are never split.
+
+The ingestion environment is separate from the backend's: create it once with `uv venv --python 3.14 .venv-ingest`, then `uv pip install --python .venv-ingest/Scripts/python.exe -r scripts/requirements-ingest.txt`.
+
+**After changing any chunks**, rerun step 3 and commit `chroma_store/`, then redeploy Render (see Deploy). The backend only reads the store; it never writes to it.
 
 ## Logging
 
@@ -133,8 +197,13 @@ log.info("item_created", {"item_id": item_id})
 | `request_failed_trace` | debug | Full traceback for the same failure (dev only) |
 | `db_ping_failed` | warn | Health check could not reach MongoDB |
 | `health_checked` | debug | Every health check (used to prove the dev/prod split) |
+| `search_store_opened` | info | Startup found the vector store: collection and chunk count |
+| `search_store_missing` | warn | Startup found no vector store; `/api/search` returns 503 |
+| `search_done` | info | Every search: the question and the number of results |
 
 **Rules: never log secrets.** Log facts and IDs, never request bodies, headers, query strings, tokens or the MongoDB URI. The middleware logs only the path, and settings errors hide input values so a bad config cannot print the connection string.
+
+One deliberate exception: `search_done` logs the search question itself (up to 500 characters), so searches can be traced end to end. Whatever a user types into the search box ends up in the logs.
 
 ### Requests, errors and latency in production
 
@@ -142,6 +211,7 @@ In Render → your service → **Logs**, search:
 - `request_done`: how many requests (each has `status` and `ms`, so you can see how slow)
 - `request_failed`: how many errors
 - `"status": 5`: server-error responses
+- `search_done`: every search, with its question and result count
 
 ### Proving dev and prod never mix
 
@@ -177,6 +247,8 @@ Push the repo to GitHub, then either:
 
 Until the frontend exists, set `CORS_ORIGINS` to `http://localhost:5173`. Check `https://<your-service>.onrender.com/api/health`.
 
+Render clones the whole repo, so the backend finds `chroma_store/` at the repo root; the logs should show `search_store_opened` with 181 chunks. Because the Root Directory is `backend`, a push that only changes files outside it (such as `chroma_store/`) may not trigger a deploy: use **Manual Deploy → Deploy latest commit**. Chroma and the embedding model use a lot of the free tier's 512 MB of memory, so watch for out-of-memory restarts.
+
 ### 3. Frontend on Vercel
 1. Vercel → **Add New → Project** → import the repo.
 2. Root Directory: `frontend` (Vite is auto-detected: build `npm run build`, output `dist`).
@@ -184,6 +256,6 @@ Until the frontend exists, set `CORS_ORIGINS` to `http://localhost:5173`. Check 
 4. Deploy. Vite bakes env vars in at build time, so redeploy after changing it.
 
 ### 4. Connect them
-In Render, set `CORS_ORIGINS` to your Vercel URL, e.g. `https://your-app.vercel.app,http://localhost:5173`, and save (Render redeploys). Open the Vercel URL: it should show `Database: connected`.
+In Render, set `CORS_ORIGINS` to your Vercel URL, e.g. `https://your-app.vercel.app,http://localhost:5173`, and save (Render redeploys). Open the Vercel URL: it should show `Database: connected`, and a search should return 3 passages.
 
 > Render's free tier sleeps after inactivity, so the first request can take ~1 minute.
