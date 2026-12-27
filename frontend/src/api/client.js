@@ -20,3 +20,28 @@ export async function getHealth() {
     throw err;
   }
 }
+
+export async function searchCorpus(query) {
+  const url = `${API_BASE_URL}/api/search`;
+  log.debug("search.request", { url });
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    });
+  } catch (err) {
+    log.error("search.unreachable", { url, error: err.message });
+    throw new Error("The search service could not be reached.");
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    log.warn("search.failed", { status: res.status });
+    // 422 = empty or too-long question (detail is a list); 503 = vector store not loaded.
+    const detail = typeof body.detail === "string" ? body.detail : "Please enter a question (up to 500 characters).";
+    throw new Error(detail);
+  }
+  log.info("search.ok", { status: res.status, results: body.results.length });
+  return body.results;
+}
