@@ -47,6 +47,7 @@ A minimal full-stack app: a React (Vite) frontend calls a FastAPI backend, which
 │   ├── chunk_document.py      # One cleaned file -> JSONL chunks
 │   ├── ingest_chroma.py       # Chunks -> embeddings -> chroma_store/
 │   ├── view_store.py          # Count, list, show and search the store
+│   ├── ask.py                 # Answer a question from the store with Claude (command line)
 │   └── requirements-ingest.txt
 ├── trailhead-corpus-clean/    # Cleaned documents (originals in trailhead-corpus/ are not committed)
 ├── trailhead-chunks/          # 181 chunks as JSONL, one file per document
@@ -68,6 +69,7 @@ A minimal full-stack app: a React (Vite) frontend calls a FastAPI backend, which
 | | `LOG_LEVEL` | `debug` locally, `info` in production (default `info`) |
 | | `CHROMA_PATH` | Optional. Vector store folder (default: `chroma_store/` at the repo root) |
 | | `CHROMA_COLLECTION` | Optional. Collection name (default `trailhead`) |
+| | `ANTHROPIC_API_KEY` | Only for `scripts/ask.py`; the API does not read it (never commit) |
 | `frontend/.env.local` | `VITE_API_BASE_URL` | Backend base URL, no trailing slash |
 | | `VITE_LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` or `silent`. Set in Vercel for production; read at build time |
 
@@ -165,12 +167,25 @@ The store is built offline from the Trailhead documents, then committed:
 | 2. Chunk | `python scripts/chunk_document.py trailhead-corpus-clean/<file>.txt` (flags per file, below) | `trailhead-chunks/<file>.jsonl` |
 | 3. Embed + load | `.venv-ingest/Scripts/python.exe scripts/ingest_chroma.py` | `chroma_store/`, collection `trailhead`, 181 chunks |
 | 4. Inspect | `.venv-ingest/Scripts/python.exe scripts/view_store.py [list\|show <id>\|search]` | Count, chunk list, one chunk, or interactive search |
+| 5. Ask | `.venv-ingest/Scripts/python.exe scripts/ask.py "question"` | An answer from the documents, then its source line (see below) |
 
 Chunk flags: the policy and FAQ need none. The handbook uses `--by-chapter --chapter "a note before you begin" --chapter "a few final notes" --not-heading "greta & cal"`, and the operations manual uses `--by-chapter --chapter "about this manual" --chapter "questions?"`.
 
 Chunks are 800–1,000 characters (802 on average), prefixed with their section title, with whole-sentence overlap of about 11% inside a section. FAQ question-and-answer pairs are never split.
 
 The ingestion environment is separate from the backend's: create it once with `uv venv --python 3.14 .venv-ingest`, then `uv pip install --python .venv-ingest/Scripts/python.exe -r scripts/requirements-ingest.txt`.
+
+### Asking questions (command line)
+
+`scripts/ask.py` turns search into answers. It takes the 3 closest chunks, labels each with its document and section, and sends them to Claude (`claude-opus-5-5`) as the only allowed context. The prompt forbids outside knowledge, requires a 1-2 sentence answer followed by a `Reference:` line naming the document and section (two sources go on one line, separated by ` - `), and requires the exact reply `I don't know, the documents I have don't cover that.` when the chunks don't contain the answer. When they cover only part of a question, the answer ends with a short note such as "The documents don't cover how much PTO you accrue."
+
+```text
+> .venv-ingest/Scripts/python.exe scripts/ask.py "can i return boots i wore hiking?"
+<1-2 sentences, leading with the figure or rule>
+Reference: Returns & Shipping Policy, Section: Returns
+```
+
+It needs `ANTHROPIC_API_KEY` in `backend/.env`, and each question is one paid Claude API call. If Claude's safety filter declines, the request retries on a fallback model in the same call (`fallbacks: "default"`).
 
 **After changing any chunks**, rerun step 3 and commit `chroma_store/`, then redeploy Render (see Deploy). The backend only reads the store; it never writes to it.
 
