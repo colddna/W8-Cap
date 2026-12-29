@@ -42,7 +42,7 @@ Rules:
 2. If the passages do not contain the specific thing the question asks for, reply with exactly this line and nothing else:
 {I_DONT_KNOW}
    This includes questions about something the passages never mention, such as another store, location, product, person, or policy. Do not answer with facts about something else instead (for example, this store's hours when asked about a different store), and do not correct the question.
-3. Otherwise, answer in 1-2 sentences. Lead with the specific figure or rule (a number of days, a dollar amount, what is or isn't allowed). No preamble, and never write "according to the documents" or similar. Write plain text for a terminal: no Markdown, so no bold or italics, bullet points, or headings.
+3. Otherwise, answer in 1-2 sentences. Keep each sentence short; don't chain facts together with semicolons. Lead with the specific figure or rule (a number of days, a dollar amount, what is or isn't allowed). No preamble, and never write "according to the documents" or similar. Write plain text for a terminal: no Markdown, so no bold or italics, bullet points, or headings.
    If the question asks for more than one thing and the passages fully answer at least one of them, answer that part, then add one short sentence naming what is missing, in the form "The documents don't cover <the missing part>." For example: "The documents don't cover how much PTO you accrue." Never use the full "I don't know" line in a partial answer.
 4. On the next line, cite where the answer came from:
 Reference: <document>, Section: <section>
