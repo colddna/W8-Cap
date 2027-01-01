@@ -1,6 +1,6 @@
 # Capstone — FastAPI + MongoDB + React
 
-A minimal full-stack app: a React (Vite) frontend calls a FastAPI backend, which checks its connection to MongoDB and searches the Trailhead documents (a vector store built from the course corpus).
+A minimal full-stack app: a React (Vite) frontend calls a FastAPI backend, which checks its connection to MongoDB and searches the Merced College (MCCD) documents (a vector store built from five PDFs).
 
 | Layer    | Tech                         | Hosting |
 |----------|------------------------------|---------|
@@ -43,12 +43,17 @@ A minimal full-stack app: a React (Vite) frontend calls a FastAPI backend, which
 │   ├── package.json
 │   └── .env.example
 ├── scripts/                   # Corpus pipeline (see "Search pipeline" below)
-│   ├── clean_corpus.py        # Originals -> lowercase plain text
-│   ├── chunk_document.py      # One cleaned file -> JSONL chunks
+│   ├── convert_mccd.py        # MCCD PDFs -> clean Markdown (OCR for the contract)
+│   ├── chunk_markdown.py      # Clean Markdown -> JSONL chunks
+│   ├── clean_corpus.py        # Trailhead originals -> lowercase plain text
+│   ├── chunk_document.py      # One cleaned Trailhead file -> JSONL chunks
 │   ├── ingest_chroma.py       # Chunks -> embeddings -> chroma_store/
+│   ├── hybrid_search.py       # Search by meaning and matching words (same file as the backend's)
 │   ├── view_store.py          # Count, list, show and search the store
 │   ├── ask.py                 # Answer a question from the store with Claude (command line)
 │   └── requirements-ingest.txt
+├── mccd-corpus-clean/         # Clean Markdown (the PDFs in mccd_corpus/ are not committed)
+├── mccd-chunks/               # 662 chunks as JSONL, one file per document
 ├── trailhead-corpus-clean/    # Cleaned documents (originals in trailhead-corpus/ are not committed)
 ├── trailhead-chunks/          # 181 chunks as JSONL, one file per document
 ├── chroma_store/              # The vector store; committed so Render can serve search
@@ -68,7 +73,7 @@ A minimal full-stack app: a React (Vite) frontend calls a FastAPI backend, which
 | | `CORS_ORIGINS` | Comma-separated origins allowed to call the API |
 | | `LOG_LEVEL` | `debug` locally, `info` in production (default `info`) |
 | | `CHROMA_PATH` | Optional. Vector store folder (default: `chroma_store/` at the repo root) |
-| | `CHROMA_COLLECTION` | Optional. Collection name (default `trailhead`) |
+| | `CHROMA_COLLECTION` | Optional. Collection name (default `mccd`) |
 | | `ANTHROPIC_API_KEY` | Only for `scripts/ask.py`; the API does not read it (never commit) |
 | `frontend/.env.local` | `VITE_API_BASE_URL` | Backend base URL, no trailing slash |
 | | `VITE_LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` or `silent`. Set in Vercel for production; read at build time |
@@ -112,7 +117,7 @@ uv pip install -r requirements.txt   # or, with a python -m venv: pip install -r
 uvicorn app.main:app --reload --port 8000
 ```
 
-On startup the terminal shows `search_store_opened` with `"chunks": 181` before `app_started`. Startup takes a few seconds because the embedding model loads; the first run downloads it (~80 MB) to `~/.cache/chroma`.
+On startup the terminal shows `search_store_opened` with `"chunks": 662` before `app_started`. Startup takes a few seconds because the embedding model loads; the first run downloads it (~80 MB) to `~/.cache/chroma`.
 
 **Frontend** (terminal 2):
 
@@ -129,25 +134,25 @@ npm run dev        # http://localhost:5173
    - DB unreachable (HTTP 503): `{"status": "degraded", "api": "ok", "database": "error: ServerSelectionTimeoutError"}` (takes ~5 s)
 2. **Frontend → Backend:** open http://localhost:5173. The page should list `Backend API: ok` and `Database: connected`.
    - `Backend: unreachable` means the backend isn't running, `VITE_API_BASE_URL` is wrong, or CORS is blocking the request (check the browser console; make sure the frontend's origin is in `CORS_ORIGINS`).
-3. **Search:** on http://localhost:5173, ask "how long do i have to exchange an item?". You should get 3 passages, with "section 2 - exchanges & store credit" first.
+3. **Search:** on http://localhost:5173, ask "how many days of bereavement leave do I get?". You should get 5 passages, with "ARTICLE 22 - LEAVES" first.
 4. Interactive API docs: http://localhost:8000/docs
 
 ## Search
 
-`POST /api/search` embeds the question with the same model as the corpus and returns the 3 closest passages.
+`POST /api/search` returns the 5 best passages. It ranks them two ways and merges the rankings: by meaning (embeddings) and by matching words (BM25), which handles numbers such as "range 22". The code is `hybrid_search.py`, kept as identical copies in `scripts/` and `backend/app/services/`.
 
 ```bash
-curl -X POST http://localhost:8000/api/search -H "Content-Type: application/json" -d '{"query": "how long do i have to exchange an item?"}'
+curl -X POST http://localhost:8000/api/search -H "Content-Type: application/json" -d '{"query": "how many days of bereavement leave do I get?"}'
 ```
 
 ```json
-{"query": "how long do i have to exchange an item?",
- "results": [{"id": "returns-shipping-policy-s03-p2", "source": "returns-shipping-policy.txt",
-              "section": "section 2 - exchanges & store credit", "part": 2, "parts": 2,
-              "distance": 0.3532, "text": "section 2 - exchanges & store credit\n\nthe difference matters. ..."}, ...]}
+{"query": "how many days of bereavement leave do I get?",
+ "results": [{"id": "2024_2027_contract-s086-p1", "source": "2024_2027_contract.md",
+              "section": "ARTICLE 22 - LEAVES", "part": 1, "parts": 2,
+              "distance": 0.4145, "text": "Merced College CSEA Chapter 274 Contract 2024-2027 > ARTICLE 22 - LEAVES > 22.3 BEREAVEMENT LEAVE\n\n..."}, ...]}
 ```
 
-`distance` is cosine distance: lower means closer. Search always returns 3 passages, even for a question the documents can't answer, so a high distance is a sign of a weak match.
+`distance` is cosine distance: lower means closer in meaning. Results are in order of the merged ranking, so distances may not be. Search always returns 5 passages, even for a question the documents can't answer, so a high distance is a sign of a weak match.
 
 | Response | Meaning |
 |----------|---------|
@@ -159,7 +164,17 @@ Use `http://` for localhost and `https://` for Render; sending `https://` to loc
 
 ### Search pipeline
 
-The store is built offline from the Trailhead documents, then committed:
+The store is built offline, then committed. The website and `ask.py` search only the `mccd` collection:
+
+| Step | Command (from the repo root) | Output |
+|------|------------------------------|--------|
+| 1. Convert | `python scripts/convert_mccd.py` (needs `pymupdf`, `rapidocr`, `onnxruntime`) | `mccd-corpus-clean/*.md`; OCR results are cached in `mccd-ocr/` (not committed) |
+| 2. Chunk | `.venv-ingest/Scripts/python.exe scripts/chunk_markdown.py mccd-corpus-clean mccd-chunks` | `mccd-chunks/*.jsonl` |
+| 3. Embed + load | `.venv-ingest/Scripts/python.exe scripts/ingest_chroma.py --chunks-dir mccd-chunks --collection mccd` | `chroma_store/`, collection `mccd`, 662 chunks |
+
+Chunks never cross a heading and start with their document and section title. They stay under 1,000 characters and 250 tokens (the embedding model ignores text past 256). Each pay range and job title is its own chunk. Pay steps blacked out in the PDFs are left out.
+
+The earlier Trailhead collection is still in the store but is not searched. It was built like this (steps 4 and 5 now read `mccd`):
 
 | Step | Command (from the repo root) | Output |
 |------|------------------------------|--------|
@@ -177,12 +192,12 @@ The ingestion environment is separate from the backend's: create it once with `u
 
 ### Asking questions (command line)
 
-`scripts/ask.py` turns search into answers. It takes the 3 closest chunks, labels each with its document and section, and sends them to Claude (`claude-opus-5-5`) as the only allowed context. The prompt forbids outside knowledge, requires a 1-2 sentence answer followed by a `Reference:` line naming the document and section (two sources go on one line, separated by ` - `), and requires the exact reply `I don't know, the documents I have don't cover that.` when the chunks don't contain the answer. When they cover only part of a question, the answer ends with a short note such as "The documents don't cover how much PTO you accrue."
+`scripts/ask.py` turns search into answers. It takes the 5 best chunks, labels each with its document and section, and sends them to Claude (`claude-opus-5-5`) as the only allowed context. The prompt forbids outside knowledge, requires a 1-2 sentence answer followed by a `Reference:` line naming the document and section (two sources go on one line, separated by ` - `), and requires the exact reply `I don't know, the documents I have don't cover that.` when the chunks don't contain the answer. When they cover only part of a question, the answer ends with a short note such as "The documents don't cover how to apply."
 
 ```text
-> .venv-ingest/Scripts/python.exe scripts/ask.py "can i return boots i wore hiking?"
+> .venv-ingest/Scripts/python.exe scripts/ask.py "how many days of bereavement leave do I get?"
 <1-2 sentences, leading with the figure or rule>
-Reference: Returns & Shipping Policy, Section: Returns
+Reference: CSEA Contract 2024-2027, Section: Article 22: Leaves, Subsection: 22.3 Bereavement Leave
 ```
 
 It needs `ANTHROPIC_API_KEY` in `backend/.env`, and each question is one paid Claude API call. If Claude's safety filter declines, the request retries on a fallback model in the same call (`fallbacks: "default"`).
@@ -262,7 +277,7 @@ Push the repo to GitHub, then either:
 
 Until the frontend exists, set `CORS_ORIGINS` to `http://localhost:5173`. Check `https://<your-service>.onrender.com/api/health`.
 
-Render clones the whole repo, so the backend finds `chroma_store/` at the repo root; the logs should show `search_store_opened` with 181 chunks. Because the Root Directory is `backend`, a push that only changes files outside it (such as `chroma_store/`) may not trigger a deploy: use **Manual Deploy → Deploy latest commit**. Chroma and the embedding model use a lot of the free tier's 512 MB of memory, so watch for out-of-memory restarts.
+Render clones the whole repo, so the backend finds `chroma_store/` at the repo root; the logs should show `search_store_opened` with 662 chunks. Because the Root Directory is `backend`, a push that only changes files outside it (such as `chroma_store/`) may not trigger a deploy: use **Manual Deploy → Deploy latest commit**. Chroma and the embedding model use a lot of the free tier's 512 MB of memory, so watch for out-of-memory restarts.
 
 ### 3. Frontend on Vercel
 1. Vercel → **Add New → Project** → import the repo.
@@ -271,6 +286,6 @@ Render clones the whole repo, so the backend finds `chroma_store/` at the repo r
 4. Deploy. Vite bakes env vars in at build time, so redeploy after changing it.
 
 ### 4. Connect them
-In Render, set `CORS_ORIGINS` to your Vercel URL, e.g. `https://your-app.vercel.app,http://localhost:5173`, and save (Render redeploys). Open the Vercel URL: it should show `Database: connected`, and a search should return 3 passages.
+In Render, set `CORS_ORIGINS` to your Vercel URL, e.g. `https://your-app.vercel.app,http://localhost:5173`, and save (Render redeploys). Open the Vercel URL: it should show `Database: connected`, and a search should return 5 passages.
 
 > Render's free tier sleeps after inactivity, so the first request can take ~1 minute.

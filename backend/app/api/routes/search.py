@@ -8,7 +8,7 @@ from app.services import search as search_service
 
 router = APIRouter(tags=["search"])
 
-TOP_K = 3
+TOP_K = 5
 
 
 class SearchRequest(BaseModel):

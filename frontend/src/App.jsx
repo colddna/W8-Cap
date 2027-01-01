@@ -51,13 +51,13 @@ function Search() {
 
   return (
     <section>
-      <h2>Search the Trailhead documents</h2>
+      <h2>Search the Merced College documents</h2>
       <form onSubmit={onSubmit} style={{ display: "flex", gap: "0.5rem" }}>
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="e.g. how long do i have to exchange an item?"
+          placeholder="e.g. how many days of bereavement leave do I get?"
           maxLength={500}
           aria-label="Search question"
           style={{ flex: 1, padding: "0.5rem", fontSize: "1rem" }}
@@ -76,7 +76,7 @@ function Search() {
               #{i + 1} {r.section}
             </h3>
             <p style={{ color: "#555", fontSize: "0.85rem", margin: 0 }}>
-              {r.source} · part {r.part} of {r.parts} · distance {r.distance.toFixed(3)} (lower = closer)
+              {r.source} · part {r.part} of {r.parts} · meaning distance {r.distance.toFixed(3)} (lower = closer)
             </p>
             <p style={{ whiteSpace: "pre-wrap" }}>{r.text}</p>
           </article>

@@ -2,6 +2,9 @@
 
 usage (from the project root, with the ingestion environment):
     .venv-ingest/Scripts/python scripts/ingest_chroma.py
+    .venv-ingest/Scripts/python scripts/ingest_chroma.py --chunks-dir mccd-chunks --collection mccd
+
+Only the named collection is rebuilt; other collections in the store are left alone.
 
 - Store: chroma_store/ in the project, saved to disk (survives after the script ends).
 - Embeddings: Chroma's built-in default model, all-MiniLM-L6-v2 (384 dimensions),
@@ -10,6 +13,7 @@ usage (from the project root, with the ingestion environment):
 - Re-runnable: the collection is rebuilt from scratch, so chunks are never duplicated.
 - Fails loudly (exit code 1) if any count check doesn't match.
 """
+import argparse
 import json
 import math
 import sys
@@ -30,9 +34,9 @@ def fail(message: str) -> None:
     sys.exit(1)
 
 
-def load_chunks() -> list[dict]:
+def load_chunks(chunks_dir: Path) -> list[dict]:
     chunks = []
-    for path in sorted(CHUNKS_DIR.glob("*.jsonl")):
+    for path in sorted(chunks_dir.glob("*.jsonl")):
         lines = [l for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
         chunks += [json.loads(l) for l in lines]
         print(f"  {path.name}: {len(lines)} chunks")
@@ -58,14 +62,22 @@ def metadata(chunk: dict) -> dict:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--chunks-dir", type=Path, default=CHUNKS_DIR)
+    ap.add_argument("--collection", default=COLLECTION)
+    args = ap.parse_args()
+    name = args.collection
+
     print("1. reading chunks")
-    chunks = load_chunks()
+    chunks = load_chunks(args.chunks_dir)
+    if not chunks:
+        fail(f"no chunks in {args.chunks_dir}")
     texts = [c["text"] for c in chunks]
     print(f"   chunks in: {len(chunks)}")
 
     print("2. embedding (all-MiniLM-L6-v2, local)")
     embed = DefaultEmbeddingFunction()
-    vectors = embed(texts)
+    vectors = embed([c.get("embed_text", c["text"]) for c in chunks])   # embed_text: see chunk_markdown.py
     print(f"   vectors out: {len(vectors)}")
     if len(vectors) != len(chunks):
         fail(f"{len(chunks)} chunks in but {len(vectors)} vectors out")
@@ -76,10 +88,10 @@ def main() -> None:
 
     print(f"3. loading into Chroma at {STORE_DIR.relative_to(ROOT)}/")
     client = chromadb.PersistentClient(path=str(STORE_DIR))
-    if COLLECTION in [c.name for c in client.list_collections()]:
-        client.delete_collection(COLLECTION)            # rebuild, never duplicate
+    if name in [c.name for c in client.list_collections()]:
+        client.delete_collection(name)            # rebuild, never duplicate
     collection = client.create_collection(
-        COLLECTION,
+        name,
         embedding_function=embed,                       # same model embeds queries later
         metadata={"hnsw:space": "cosine"},
     )
@@ -96,7 +108,7 @@ def main() -> None:
 
     print("4. reopening the store from disk in a fresh client")
     del collection, client
-    reopened = chromadb.PersistentClient(path=str(STORE_DIR)).get_collection(COLLECTION)
+    reopened = chromadb.PersistentClient(path=str(STORE_DIR)).get_collection(name)
     after = reopened.count()
     sample = reopened.get(ids=[chunks[0]["id"]], include=["documents", "metadatas", "embeddings"])
     print(f"   count after reopening: {after}")
@@ -106,7 +118,7 @@ def main() -> None:
         fail("stored text or vector does not match what was loaded")
     print(f"   sample {sample['ids'][0]}: text and {EXPECTED_DIM}-dim vector intact")
 
-    print(f"\nOK: {len(chunks)} chunks -> {len(vectors)} vectors -> {after} stored in '{COLLECTION}'")
+    print(f"\nOK: {len(chunks)} chunks -> {len(vectors)} vectors -> {after} stored in '{name}'")
 
 
 if __name__ == "__main__":

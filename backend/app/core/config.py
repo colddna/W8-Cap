@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     log_level: Literal["debug", "info", "warn", "error"] = "info"
     # Vector store for /api/search (built by scripts/ingest_chroma.py).
     chroma_path: str = str(_REPO_ROOT / "chroma_store")
-    chroma_collection: str = "trailhead"
+    chroma_collection: str = "mccd"
 
     @field_validator("log_level", mode="before")
     @classmethod

@@ -1,15 +1,20 @@
-"""Semantic search over the ingested Trailhead corpus.
+"""Search by meaning and matching words (see hybrid_search.py) over the ingested MCCD (Merced College) documents.
 
 Uses the Chroma store built by scripts/ingest_chroma.py. The collection remembers
 its embedding function (all-MiniLM-L6-v2), so a query is embedded exactly the
 same way the chunks were.
 """
 from pathlib import Path
+from threading import Lock
 
 from app.core.config import get_settings
 from app.core.logging import log
+from app.services import hybrid_search
 
 _collection = None
+# One search at a time: each run of the embedding model needs its own working memory,
+# and several at once can pass Render's 512 MB. Others wait their turn (~0.25 s each).
+_one_at_a_time = Lock()
 
 
 def open_store() -> None:
@@ -25,7 +30,7 @@ def open_store() -> None:
     import chromadb  # imported only when there is a store to open
 
     _collection = chromadb.PersistentClient(path=str(path)).get_collection(settings.chroma_collection)
-    _collection.query(query_texts=["warm up"], n_results=1)  # load the embedding model now, not on the first user
+    hybrid_search.search(_collection, "warm up", 1)  # load the model and word index now, not on the first user
     log.info("search_store_opened", {"collection": settings.chroma_collection, "chunks": _collection.count()})
 
 
@@ -36,16 +41,17 @@ def is_ready() -> bool:
 def search(query: str, top_k: int) -> list[dict]:
     if _collection is None:
         raise RuntimeError("vector store is not open")
-    r = _collection.query(query_texts=[query], n_results=top_k, include=["documents", "metadatas", "distances"])
+    with _one_at_a_time:
+        results = hybrid_search.search(_collection, query, top_k)
     return [
         {
-            "id": chunk_id,
-            "source": meta["source"],
-            "section": meta["section"],
-            "part": meta["part"],
-            "parts": meta["parts"],
-            "distance": round(distance, 4),
-            "text": text,
+            "id": r["id"],
+            "source": r["meta"]["source"],
+            "section": r["meta"]["section"],
+            "part": r["meta"]["part"],
+            "parts": r["meta"]["parts"],
+            "distance": round(r["distance"], 4),
+            "text": r["text"],
         }
-        for chunk_id, text, meta, distance in zip(r["ids"][0], r["documents"][0], r["metadatas"][0], r["distances"][0])
+        for r in results
     ]

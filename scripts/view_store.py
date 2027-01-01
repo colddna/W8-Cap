@@ -4,7 +4,7 @@ usage (from the project folder):
   .venv-ingest\\Scripts\\python.exe scripts\\view_store.py                 count per document
   .venv-ingest\\Scripts\\python.exe scripts\\view_store.py list [source]   every chunk id and section
   .venv-ingest\\Scripts\\python.exe scripts\\view_store.py show <id>       one chunk's full text and metadata
-  .venv-ingest\\Scripts\\python.exe scripts\\view_store.py search "question" [n]   closest chunks
+  .venv-ingest\\Scripts\\python.exe scripts\\view_store.py search "question" [n]   best chunks (default 5, same as ask.py)
   .venv-ingest\\Scripts\\python.exe scripts\\view_store.py search          keep asking questions
 """
 import sys
@@ -13,8 +13,10 @@ from pathlib import Path
 
 import chromadb
 
+import hybrid_search
+
 STORE = Path(__file__).resolve().parent.parent / "chroma_store"
-collection = chromadb.PersistentClient(path=str(STORE)).get_collection("trailhead")
+collection = chromadb.PersistentClient(path=str(STORE)).get_collection("mccd")
 
 
 def count() -> None:
@@ -44,10 +46,9 @@ def show(chunk_id: str) -> None:
 
 
 def search(question: str, n: int) -> None:
-    r = collection.query(query_texts=[question], n_results=n)
-    for rank, (chunk_id, doc, dist) in enumerate(zip(r["ids"][0], r["documents"][0], r["distances"][0]), 1):
-        print(f"#{rank}  {chunk_id}  (distance {dist:.3f}, lower = closer)")
-        print(doc)
+    for rank, r in enumerate(hybrid_search.search(collection, question, n), 1):
+        print(f"#{rank}  {r['id']}  (meaning distance {r['distance']:.3f}, lower = closer)")
+        print(r["text"])
         print("-" * 60)
 
 
@@ -60,12 +61,12 @@ if __name__ == "__main__":
     elif args[0] == "show" and len(args) == 2:
         show(args[1])
     elif args[0] == "search" and len(args) >= 2:
-        search(args[1], int(args[2]) if len(args) > 2 else 3)
+        search(args[1], int(args[2]) if len(args) > 2 else 5)
     elif args[0] == "search":
         print("Type a question and press Enter. Blank line or Ctrl+C to quit.")
         try:
             while question := input("\nquestion> ").strip():
-                search(question, 3)
+                search(question, 5)
         except (KeyboardInterrupt, EOFError):
             pass
     else:
