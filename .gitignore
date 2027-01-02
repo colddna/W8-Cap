@@ -22,3 +22,7 @@ Thumbs.db
 
 # Ingestion environment
 .venv-ingest/
+
+# MCCD document text: kept on this computer only (the site reads chroma_store/)
+mccd-corpus-clean/
+mccd-chunks/

@@ -190,7 +190,7 @@ Each question is a paid Claude call. The limits are counted in memory and start 
 
 ### Search pipeline
 
-The store is built offline, then committed. The website and `ask.py` search only the `mccd` collection:
+The store is built offline, then committed. The document text it is built from (`mccd-corpus-clean/` and `mccd-chunks/`) stays on the local computer and is not committed. The website and `ask.py` search only the `mccd` collection:
 
 | Step | Command (from the repo root) | Output |
 |------|------------------------------|--------|
