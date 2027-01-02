@@ -88,7 +88,7 @@ function Ask() {
             <p style={{ fontSize: "1.15rem", margin: "0.5rem 0" }}>{reply.answer}</p>
             <p style={{ color: "#4b5563", fontSize: "0.9rem", margin: 0 }}>
               {unknown && "Try different words, or search the passages below."}
-              {!unknown && (reply.source ? `Source: ${reply.source}` : "No source was named, so check this answer.")}
+              {!unknown && (reply.source ? `Reference: ${reply.source}` : "No reference was named, so check this answer.")}
             </p>
           </article>
         )}
