@@ -48,6 +48,7 @@ def search(query: str, top_k: int) -> list[dict]:
             "id": r["id"],
             "source": r["meta"]["source"],
             "section": r["meta"]["section"],
+            "subsections": r["meta"]["subsections"],
             "part": r["meta"]["part"],
             "parts": r["meta"]["parts"],
             "distance": round(r["distance"], 4),

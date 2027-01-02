@@ -6,3 +6,5 @@ pydantic-settings>=2.4
 chromadb==1.5.9
 # tokenizers 1.0 removed a function chromadb 1.5.9 calls.
 tokenizers<1.0
+# Claude API client for /api/ask.
+anthropic>=2.25,<3.0

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getHealth, searchCorpus } from "./api/client.js";
+import { askQuestion, getHealth, searchCorpus } from "./api/client.js";
 
 export default function App() {
   const [health, setHealth] = useState(null);
@@ -24,8 +24,77 @@ export default function App() {
           <li>Overall: {health.status}</li>
         </ul>
       )}
+      <Ask />
       <Search />
     </main>
+  );
+}
+
+const I_DONT_KNOW = "I don't know, the documents I have don't cover that."; // same line as backend/app/services/ask.py
+
+function Ask() {
+  const [question, setQuestion] = useState("");
+  const [reply, setReply] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(event) {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+    setReply(null);
+    try {
+      setReply({ ...(await askQuestion(question)), question });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const unknown = reply?.answer === I_DONT_KNOW;
+  return (
+    <section>
+      <h2>Ask the Merced College documents</h2>
+      <form onSubmit={onSubmit} style={{ display: "flex", gap: "0.5rem" }}>
+        <input
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="e.g. is there a work from home stipend?"
+          maxLength={500}
+          aria-label="Your question"
+          style={{ flex: 1, padding: "0.5rem", fontSize: "1rem" }}
+        />
+        <button type="submit" disabled={loading || !question.trim()} style={{ padding: "0.5rem 1rem", fontSize: "1rem" }}>
+          {loading ? "Asking…" : "Ask"}
+        </button>
+      </form>
+
+      <div aria-live="polite">
+        {loading && <p>Reading the documents…</p>}
+        {reply && (
+          <article
+            style={{
+              marginTop: "1rem",
+              padding: "1rem",
+              borderRadius: "0.5rem",
+              color: "#1f2937",
+              background: unknown ? "#f3f4f6" : "#eef6f1",
+              borderLeft: `4px solid ${unknown ? "#9ca3af" : "#2f855a"}`,
+            }}
+          >
+            <p style={{ color: "#4b5563", fontSize: "0.85rem", margin: 0 }}>{reply.question}</p>
+            <p style={{ fontSize: "1.15rem", margin: "0.5rem 0" }}>{reply.answer}</p>
+            <p style={{ color: "#4b5563", fontSize: "0.9rem", margin: 0 }}>
+              {unknown && "Try different words, or search the passages below."}
+              {!unknown && (reply.source ? `Source: ${reply.source}` : "No source was named, so check this answer.")}
+            </p>
+          </article>
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </section>
   );
 }
 

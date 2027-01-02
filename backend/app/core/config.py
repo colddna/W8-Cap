@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/core/config.py -> the repository root, where scripts/ingest_chroma.py builds the store.
@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # Vector store for /api/search (built by scripts/ingest_chroma.py).
     chroma_path: str = str(_REPO_ROOT / "chroma_store")
     chroma_collection: str = "mccd"
+    # For /api/ask. Without a key the rest of the API still works and /api/ask returns 503.
+    anthropic_api_key: SecretStr | None = None
+    # Each question is a paid Claude call: limit them per visitor and in total.
+    ask_per_minute: int = 5
+    ask_per_day: int = 100
 
     @field_validator("log_level", mode="before")
     @classmethod

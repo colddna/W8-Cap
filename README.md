@@ -135,7 +135,8 @@ npm run dev        # http://localhost:5173
 2. **Frontend → Backend:** open http://localhost:5173. The page should list `Backend API: ok` and `Database: connected`.
    - `Backend: unreachable` means the backend isn't running, `VITE_API_BASE_URL` is wrong, or CORS is blocking the request (check the browser console; make sure the frontend's origin is in `CORS_ORIGINS`).
 3. **Search:** on http://localhost:5173, ask "how many days of bereavement leave do I get?". You should get 5 passages, with "ARTICLE 22 - LEAVES" first.
-4. Interactive API docs: http://localhost:8000/docs
+4. **Ask:** ask "work from home stipend". You should get the $500 answer with its source underneath. "where do I get my parking pass" should get the "I don't know" line in a gray box. Each question is a paid Claude call.
+5. Interactive API docs: http://localhost:8000/docs
 
 ## Search
 
@@ -161,6 +162,31 @@ curl -X POST http://localhost:8000/api/search -H "Content-Type: application/json
 | 503 | `search is not available`: the vector store was not found at startup (the rest of the API keeps working) |
 
 Use `http://` for localhost and `https://` for Render; sending `https://` to localhost gives an SSL `WRONG_VERSION_NUMBER` error.
+
+## Ask
+
+`POST /api/ask` answers a question from the documents, and only from them. It gets the same 5 passages as search from the `mccd` collection, labels each with its document and section, and sends them to Claude (`claude-opus-5-5`) with the same rules as `scripts/ask.py`. The code is `backend/app/services/ask.py`.
+
+```json
+{"question": "work from home stipend"}
+```
+
+```json
+{"answer": "Employees assigned to work primarily from home ... receive a one-time $500.00 stipend ...",
+ "source": "CSEA Contract 2024-2027, Section: Article 16: Pay and Allowances, Subsection: Work-From-Home Stipend"}
+```
+
+When the passages don't contain the answer, `answer` is exactly `I don't know, the documents I have don't cover that.` and `source` is `null`. That is a normal 200 response, and the page shows it as one.
+
+| Response | Meaning |
+|----------|---------|
+| 200 | Answered, or "I don't know" |
+| 422 | Empty question, longer than 500 characters, or declined by Claude's safety filter |
+| 429 | Question limit reached: 5 a minute per visitor, 100 a day in total (`ASK_PER_MINUTE`, `ASK_PER_DAY`) |
+| 502 | The Claude API failed (for example a rejected key, or the spending limit was reached) |
+| 503 | `ANTHROPIC_API_KEY` is not set, or the vector store was not found |
+
+Each question is a paid Claude call. The limits are counted in memory and start over when the server restarts, so also set a monthly spending limit in the Claude Console.
 
 ### Search pipeline
 
@@ -230,10 +256,13 @@ log.info("item_created", {"item_id": item_id})
 | `search_store_opened` | info | Startup found the vector store: collection and chunk count |
 | `search_store_missing` | warn | Startup found no vector store; `/api/search` returns 503 |
 | `search_done` | info | Every search: the question and the number of results |
+| `ask_done` | info | Every answer: the question, whether it was answered, and the source |
+| `ask_limited` / `ask_declined` | warn | A question limit was reached / Claude's safety filter declined |
+| `ask_failed` | error | The Claude API failed: error type and status only |
 
 **Rules: never log secrets.** Log facts and IDs, never request bodies, headers, query strings, tokens or the MongoDB URI. The middleware logs only the path, and settings errors hide input values so a bad config cannot print the connection string.
 
-One deliberate exception: `search_done` logs the search question itself (up to 500 characters), so searches can be traced end to end. Whatever a user types into the search box ends up in the logs.
+One deliberate exception: `search_done` and `ask_done` log the question itself (up to 500 characters), so requests can be traced end to end. Whatever a user types into the Ask or Search box ends up in the logs.
 
 ### Requests, errors and latency in production
 
@@ -266,14 +295,14 @@ To check: call `/api/health` in both. Locally the terminal shows a `health_check
 ### 2. Backend on Render
 Push the repo to GitHub, then either:
 
-- **Blueprint:** Render dashboard → **New → Blueprint** → select the repo. It reads `render.yaml` and prompts for `MONGODB_URI` and `CORS_ORIGINS`.
+- **Blueprint:** Render dashboard → **New → Blueprint** → select the repo. It reads `render.yaml` and prompts for `MONGODB_URI`, `CORS_ORIGINS` and `ANTHROPIC_API_KEY`.
 - **Manual:** **New → Web Service** → select the repo, then set:
   - Root Directory: `backend`
   - Runtime: Python
   - Build Command: `pip install -r requirements.txt`
   - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
   - Health Check Path: `/api/health`
-  - Environment: `MONGODB_URI`, `MONGODB_DB_NAME=capstone` (the production database), `CORS_ORIGINS`, `LOG_LEVEL=info`
+  - Environment: `MONGODB_URI`, `MONGODB_DB_NAME=capstone` (the production database), `CORS_ORIGINS`, `ANTHROPIC_API_KEY` (for `/api/ask`), `LOG_LEVEL=info`
 
 Until the frontend exists, set `CORS_ORIGINS` to `http://localhost:5173`. Check `https://<your-service>.onrender.com/api/health`.
 
